@@ -1,0 +1,232 @@
+<div class="apply-page">
+  <div class="container">
+    <h1>Internship Application</h1>
+    <p>Complete all steps to submit your application</p>
+
+    <!-- Progress Indicator -->
+    <div class="progress-bar">
+      <div
+        class="step"
+        [class.active]="currentStep === 1"
+        [class.completed]="currentStep > 1"
+      >
+        <span>1</span>
+        <label>Personal Info</label>
+      </div>
+      <div
+        class="step"
+        [class.active]="currentStep === 2"
+        [class.completed]="currentStep > 2"
+      >
+        <span>2</span>
+        <label>Skills</label>
+      </div>
+      <div
+        class="step"
+        [class.active]="currentStep === 3"
+        [class.completed]="currentStep > 3"
+      >
+        <span>3</span>
+        <label>Preferences</label>
+      </div>
+      <div class="step" [class.active]="currentStep === 4">
+        <span>4</span>
+        <label>Review</label>
+      </div>
+    </div>
+
+    <!-- Form Content -->
+    <div class="form-container">
+      <!-- Step 1: Personal Information -->
+      <div *ngIf="currentStep === 1" class="step-content">
+        <h2>Personal Information</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First Name</label>
+            <input
+              type="text"
+              [(ngModel)]="applicationData.firstName"
+              placeholder="Enter your first name"
+            />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input
+              type="text"
+              [(ngModel)]="applicationData.lastName"
+              placeholder="Enter your last name"
+            />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              [(ngModel)]="applicationData.email"
+              placeholder="your.email@university.edu"
+            />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input
+              type="tel"
+              [(ngModel)]="applicationData.phone"
+              placeholder="+222 XX XX XX XX"
+            />
+          </div>
+          <div class="form-group">
+            <label>University</label>
+            <input
+              type="text"
+              [(ngModel)]="applicationData.university"
+              placeholder="University name"
+            />
+          </div>
+          <div class="form-group">
+            <label>Major</label>
+            <input
+              type="text"
+              [(ngModel)]="applicationData.major"
+              placeholder="Your field of study"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Technical Skills -->
+      <div *ngIf="currentStep === 2" class="step-content">
+        <h2>Technical Skills</h2>
+        <div class="skills-section">
+          <h3>Programming Languages</h3>
+          <div class="skills-grid">
+            <label *ngFor="let skill of programmingSkills">
+              <input
+                type="checkbox"
+                [value]="skill"
+                (change)="toggleSkill('programming', skill, $event)"
+              />
+              {{ skill }}
+            </label>
+          </div>
+
+          <h3>Tools & Technologies</h3>
+          <div class="skills-grid">
+            <label *ngFor="let skill of toolsSkills">
+              <input
+                type="checkbox"
+                [value]="skill"
+                (change)="toggleSkill('tools', skill, $event)"
+              />
+              {{ skill }}
+            </label>
+          </div>
+
+          <h3>Languages</h3>
+          <div class="skills-grid">
+            <label *ngFor="let lang of languages">
+              <input
+                type="checkbox"
+                [value]="lang"
+                (change)="toggleSkill('languages', lang, $event)"
+              />
+              {{ lang }}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Department Preferences -->
+      <div *ngIf="currentStep === 3" class="step-content">
+        <h2>Department Preferences</h2>
+        <p>Rank your preferred departments (1 = Most preferred)</p>
+
+        <div class="departments-list">
+          <div
+            *ngFor="let dept of departments; let i = index"
+            class="department-item"
+          >
+            <div class="department-info">
+              <h4>{{ dept.name }}</h4>
+              <p>{{ dept.description }}</p>
+            </div>
+            <select
+              [(ngModel)]="applicationData.departmentPreferences[dept.id]"
+            >
+              <option value="">Select preference</option>
+              <option value="1">1st Choice</option>
+              <option value="2">2nd Choice</option>
+              <option value="3">3rd Choice</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Why do you want to intern at this ministry?</label>
+          <textarea
+            [(ngModel)]="applicationData.motivation"
+            rows="4"
+            placeholder="Explain your motivation and goals..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Step 4: Review -->
+      <div *ngIf="currentStep === 4" class="step-content">
+        <h2>Review Your Application</h2>
+        <div class="review-section">
+          <h3>Personal Information</h3>
+          <p>
+            <strong>Name:</strong> {{ applicationData.firstName }}
+            {{ applicationData.lastName }}
+          </p>
+          <p><strong>Email:</strong> {{ applicationData.email }}</p>
+          <p><strong>University:</strong> {{ applicationData.university }}</p>
+          <p><strong>Major:</strong> {{ applicationData.major }}</p>
+
+          <h3>Selected Skills</h3>
+          <p>
+            <strong>Programming:</strong>
+            {{
+              applicationData.selectedSkills.programming.join(", ") || "None"
+            }}
+          </p>
+          <p>
+            <strong>Tools:</strong>
+            {{ applicationData.selectedSkills.tools.join(", ") || "None" }}
+          </p>
+          <p>
+            <strong>Languages:</strong>
+            {{ applicationData.selectedSkills.languages.join(", ") || "None" }}
+          </p>
+
+          <h3>Department Preferences</h3>
+          <div *ngFor="let pref of getOrderedPreferences()">
+            <p>
+              <strong>{{ pref.rank }} Choice:</strong> {{ pref.department }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="navigation-buttons">
+      <button
+        *ngIf="currentStep > 1"
+        (click)="previousStep()"
+        class="btn-secondary"
+      >
+        Previous
+      </button>
+      <button *ngIf="currentStep < 4" (click)="nextStep()" class="btn-primary">
+        Next
+      </button>
+      <button
+        *ngIf="currentStep === 4"
+        (click)="submitApplication()"
+        class="btn-success"
+      >
+        Submit Application
+      </button>
+    </div>
+  </div>
+</div>
